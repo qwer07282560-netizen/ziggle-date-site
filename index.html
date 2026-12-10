@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ziggle | 나랑 데이트 할래?</title>
+<style>
+:root{--pink:#e78da6;--pink2:#f7dce5;--ink:#40343a;--muted:#9b8990;--paper:#fffafd}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,#fff8fb,#f9eaf0);font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:center;padding:24px}
+.app{width:min(100%,430px);min-height:690px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.brand{font-size:36px;font-weight:1000;letter-spacing:-2px;color:#fff;text-shadow:2px 3px 0 #dca3b4,0 5px 15px #e9c8d2;margin-bottom:26px}
+.card{width:100%;background:rgba(255,255,255,.94);border:1px solid #f5e4ea;border-radius:27px;padding:30px 25px;box-shadow:0 18px 45px rgba(183,126,147,.14);text-align:center;animation:up .35s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:25px;line-height:1.45;margin:5px 0 12px;letter-spacing:-1px}
+p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 22px}
+.heart{color:#e88ba6}
+button{border:0;cursor:pointer;font:inherit}
+.primary{background:var(--pink);color:white;border-radius:999px;padding:14px 28px;font-weight:800;box-shadow:0 7px 16px #e9bdcb;transition:.18s}
+.primary:hover{transform:translateY(-2px);filter:brightness(1.03)}
+.secondary{background:#fff1f5;color:#b76e86;border:1px solid #f3d5df;border-radius:999px;padding:12px 20px;font-weight:700}
+.foods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 24px}
+.food{background:#fff9fb;border:1px solid #f4e4e9;border-radius:16px;padding:15px 5px 12px;color:#55464c;font-size:14px;font-weight:700}
+.food .emoji{font-size:25px;display:block;margin-bottom:7px}
+.food.selected{background:#fdeaf0;border:2px solid var(--pink);padding:14px 4px 11px;color:#b65f7b}
+.field{text-align:left;margin:16px 0}
+label{display:block;font-size:13px;font-weight:800;margin:0 0 8px;color:#806b73}
+input{width:100%;padding:14px;border:1px solid #efdce3;border-radius:13px;background:#fffafd;color:#4a3c42;font:inherit;outline:none}
+input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #fbeaf0}
+.actions{display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.summary{background:#fff7fa;border:1px solid #f4e3e9;border-radius:18px;padding:18px;text-align:left;margin:20px 0}
+.summary div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #ecd9e0;font-size:14px}
+.summary div:last-child{border:0}
+.summary b{color:#b86d84}
+.note{font-size:12px;color:#ad9aa1;margin-top:20px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#40343a;color:white;padding:12px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1}
+@media(max-width:480px){body{padding:16px}.app{min-height:calc(100vh - 32px)}.card{padding:27px 20px}.brand{margin-bottom:20px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="brand">ziggle</div>
+  <section class="card" id="screen"></section>
+  <div class="note">작은 약속도 특별하게 <span class="heart">♥</span></div>
+</main>
+<div class="toast" id="toast">공유할 내용이 복사됐어요!</div>
+<script>
+const screen=document.getElementById('screen');
+const foods=[['🍕','피자'],['🍣','초밥'],['🍔','햄버거'],['🍜','라면'],['🍗','치킨'],['🍰','디저트']];
+let selectedFood='';
+let dateValue='';
+let timeValue='19:00';
+function showStart(){screen.innerHTML=`
+  <h1><span class="heart">❀</span> 나랑 데이트 할래? <span class="heart">❀</span></h1>
+  <p>오늘 하루, 특별한 추억을 만들어 보자!</p>
+  <button class="primary" onclick="showFood()">응 좋아!</button>`}
+function showFood(){screen.innerHTML=`
+  <h1>그래! 이 날 뭐 땡길 것 같아?</h1>
+  <p>난 뭐든 괜찮아 <span class="heart">♥</span></p>
+  <div class="foods">${foods.map(([e,n])=>`<button class="food ${selectedFood===n?'selected':''}" onclick="pickFood('${n}')"><span class="emoji">${e}</span>${n}</button>`).join('')}</div>
+  <div class="actions"><button class="secondary" onclick="showStart()">뒤로</button><button class="primary" onclick="showDate()">다음</button></div>`}
+function pickFood(n){selectedFood=n;showFood()}
+function showDate(){if(!selectedFood){toast('먼저 먹고 싶은 음식을 골라줘!');return}
+screen.innerHTML=`
+  <h1>그래서... 언제가 편해? 🗓️</h1>
+  <p>날짜와 시간을 골라줘!</p>
+  <div class="field"><label for="date">날짜</label><input id="date" type="date" value="${dateValue}"></div>
+  <div class="field"><label for="time">시간</label><input id="time" type="time" value="${timeValue}"></div>
+  <div class="actions"><button class="secondary" onclick="showFood()">뒤로</button><button class="primary" onclick="confirmDate()">이 날 좋아!</button></div>`}
+function confirmDate(){dateValue=document.getElementById('date').value;timeValue=document.getElementById('time').value;
+if(!dateValue||!timeValue){toast('날짜와 시간을 모두 골라줘!');return}
+showResult()}
+function showResult(){const d=new Date(dateValue+'T00:00:00');const dateText=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+const [h,m]=timeValue.split(':').map(Number);const timeText=`${h<12?'오전':'오후'} ${String(h%12||12).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+screen.innerHTML=`
+  <h1>완전 좋아! 약속 완료 <span class="heart">♥</span></h1>
+  <p>만나서 즐거운 시간 보내자!</p>
+  <div class="summary"><div><span>날짜</span><b>${dateText}</b></div><div><span>시간</span><b>${timeText}</b></div><div><span>메뉴</span><b>${selectedFood}</b></div></div>
+  <button class="primary" onclick="sharePlan()">약속 공유하기</button>
+  <div class="actions"><button class="secondary" onclick="showStart()">처음으로</button><button class="secondary" onclick="showDate()">수정하기</button></div>
+  <p class="note">우리의 데이트 약속이 만들어졌어!</p>`}
+function sharePlan(){const d=new Date(dateValue+'T00:00:00');const txt=`우리 데이트 약속 ♥\n날짜: ${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일\n시간: ${timeValue}\n메뉴: ${selectedFood}`;
+if(navigator.share){navigator.share({title:'우리의 데이트 약속',text:txt}).catch(()=>{})}
+else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>toast('공유할 내용이 복사됐어요!')).catch(()=>toast(txt))}
+else{toast(txt)}}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+showStart();
+</script>
+</body>
+</html>
